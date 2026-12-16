@@ -1,76 +1,122 @@
 ﻿using System;
+using System.Reflection;
 
-public class BankAccount
+namespace BuildingApp
 {
-    private string _accountNumber;
-    private string _accountType;
-    private string _holder;
-
-    public string AccountNumber
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
+    public sealed class DeveloperAttribute : Attribute
     {
-        get { return _accountNumber; }
+        public string DeveloperName { get; set; }
+        public string Organization { get; set; }
+
+        public DeveloperAttribute(string developerName, string organization)
+        {
+            DeveloperName = developerName;
+            Organization = organization;
+        }
     }
 
-    public string AccountType
+    
+    [Developer("Иванов И.И.", "ООО СтройПроект")]
+    public class Building
     {
-        get { return _accountType; }
+        private static int _lastId = 0;
+        private int _id;
+        private double _height;
+        private int _floors;
+        private int _apartments;
+        private int _entrances;
+
+        public int Id { get { return _id; } }
+
+        public double Height
+        {
+            get { return _height; }
+            set { _height = value; }
+        }
+
+        public int Floors
+        {
+            get { return _floors; }
+            set { _floors = value; }
+        }
+
+        public int Apartments
+        {
+            get { return _apartments; }
+            set { _apartments = value; }
+        }
+
+        public int Entrances
+        {
+            get { return _entrances; }
+            set { _entrances = value; }
+        }
+
+        public Building(double height, int floors, int apartments, int entrances)
+        {
+            _id = ++_lastId;
+            _height = height;
+            _floors = floors;
+            _apartments = apartments;
+            _entrances = entrances;
+        }
+
+        public double GetFloorHeight()
+        {
+            return _floors > 0 ? _height / _floors : 0;
+        }
+
+        public double GetApartmentsPerEntrance()
+        {
+            return _entrances > 0 ? (double)_apartments / _entrances : 0;
+        }
+
+        public double GetApartmentsPerFloor()
+        {
+            return _floors > 0 ? (double)_apartments / _floors : 0;
+        }
+
+        public void Show()
+        {
+            Console.WriteLine($"--- Здание №{_id} ---");
+            Console.WriteLine($"Высота: {_height} м");
+            Console.WriteLine($"Этажей: {_floors}");
+            Console.WriteLine($"Квартир: {_apartments}");
+            Console.WriteLine($"Подъездов: {_entrances}");
+            Console.WriteLine($"Высота этажа: {GetFloorHeight():F2} м");
+            Console.WriteLine($"Квартир в подъезде: {GetApartmentsPerEntrance():F2}");
+            Console.WriteLine($"Квартир на этаже: {GetApartmentsPerFloor():F2}");
+        }
+
+        public static int TotalBuildings()
+        {
+            return _lastId;
+        }
     }
 
-    public string Holder
+
+    internal class Program
     {
-        get { return _holder; }
-        set { _holder = value; }
-    }
+        static void Main()
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-    public BankAccount(string accountNumber, string accountType, string holder)
-    {
-        _accountNumber = accountNumber;
-        _accountType = accountType;
-        _holder = holder;
-    }
-}
+           
+            Building b = new Building(30, 10, 100, 4);
+            b.Show();
 
-public class BankTransaction
-{
-    private readonly DateTime _date;
-    private readonly decimal _amount;
+            Type type = typeof(Building);
+            object[] attrs = type.GetCustomAttributes(typeof(DeveloperAttribute), false);
 
-    public DateTime Date
-    {
-        get { return _date; }
-    }
+            Console.WriteLine("\nИнформация об авторе класса Building:");
+            foreach (DeveloperAttribute attr in attrs)
+            {
+                Console.WriteLine($"Разработчик:  {attr.DeveloperName}");
+                Console.WriteLine($"Организация:  {attr.Organization}");
+            }
 
-    public decimal Amount
-    {
-        get { return _amount; }
-    }
-
-    public BankTransaction(decimal amount)
-    {
-        _date = DateTime.Now;
-        _amount = amount;
-    }
-}
-
-public class Program
-{
-    public static void Main()
-    {
-        BankAccount account = new BankAccount("123456", "Депозит", "Иванов И.И.");
-
-        Console.WriteLine("Номер счёта: " + account.AccountNumber);
-        Console.WriteLine("Тип счёта:   " + account.AccountType);
-        Console.WriteLine("Держатель:   " + account.Holder);
-
-        BankTransaction tx = new BankTransaction(1500m);
-
-        Console.WriteLine("Дата операции:   " + tx.Date);
-        Console.WriteLine("Сумма операции:  " + tx.Amount);
-
-        account.Holder = "Петров П.П.";
-
-        Console.WriteLine("Номер счёта: " + account.AccountNumber);
-        Console.WriteLine("Тип счёта:   " + account.AccountType);
-        Console.WriteLine("Держатель:   " + account.Holder);
+            Console.ReadKey();
+        }
     }
 }
