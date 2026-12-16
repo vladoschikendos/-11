@@ -62,11 +62,15 @@ public class Program
         Console.WriteLine("Тип счёта:   " + account.AccountType);
         Console.WriteLine("Держатель:   " + account.Holder);
 
-        account.Holder = "Петров П.П.";
-        Console.WriteLine("Новый держатель: " + account.Holder);
-
         BankTransaction tx = new BankTransaction(1500m);
+
         Console.WriteLine("Дата операции:   " + tx.Date);
         Console.WriteLine("Сумма операции:  " + tx.Amount);
+
+        account.Holder = "Петров П.П.";
+
+        Console.WriteLine("Номер счёта: " + account.AccountNumber);
+        Console.WriteLine("Тип счёта:   " + account.AccountType);
+        Console.WriteLine("Держатель:   " + account.Holder);
     }
 }
